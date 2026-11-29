@@ -437,6 +437,7 @@ void SP404DanceAudioProcessorEditor::paint (juce::Graphics& g)
         og.setImageResamplingQuality (scale <= 1.2f ? juce::Graphics::mediumResamplingQuality : juce::Graphics::lowResamplingQuality);
         og.addTransform (juce::AffineTransform::scale ((float) offW / (float) SP_W, (float) offH / (float) SP_H));
 
+        og.setOpacity (1.0f);
         if (bgImage.isValid())
             og.drawImage (bgImage, 0, 0, SP_W, SP_H, 0, 0, bgImage.getWidth(), bgImage.getHeight());
 
@@ -465,6 +466,7 @@ void SP404DanceAudioProcessorEditor::paint (juce::Graphics& g)
             }
         }
 
+        og.setOpacity (1.0f);
         const float drawSz = 248.0f * handScale;
 
         for (HandState* h : { &leftHand, &rightHand })
@@ -492,6 +494,7 @@ void SP404DanceAudioProcessorEditor::paint (juce::Graphics& g)
 
     applyShakal (offscreenBuffer, grit, (uint32_t) (lastQuantizedTick * 0.1));
 
+    g.setOpacity (1.0f);
     g.setImageResamplingQuality (juce::Graphics::lowResamplingQuality);
     g.drawImage (offscreenBuffer, getLocalBounds().toFloat());
 
