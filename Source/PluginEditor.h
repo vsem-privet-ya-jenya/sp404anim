@@ -21,7 +21,7 @@ private:
 
     SP404DanceAudioProcessor& processor;
 
-    juce::Image bgImage, handWindupImg, handStrikeImg, offscreenBuffer;
+    juce::Image bgImage, handWindupImg, handStrikeImg, handWindupRightImg, handStrikeRightImg, offscreenBuffer;
 
     enum class HandPhase { Idle, Approach, Strike, Hover, Retreat };
     struct HandState
