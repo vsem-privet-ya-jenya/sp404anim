@@ -458,19 +458,22 @@ void SP404DanceAudioProcessorEditor::paint (juce::Graphics& g)
         {
             if (h->phase == HandPhase::Idle) continue;
 
-            const bool isStrike = (h->phase == HandPhase::Strike);
-            const juce::Image* spr = isStrike ? &handStrikeImg : &handWindupImg;
-            const float tipX = isStrike ? STRIKE_TIP_X : WINDUP_TIP_X;
-            const float tipY = isStrike ? STRIKE_TIP_Y : WINDUP_TIP_Y;
+          const bool isStrike = (h->phase == HandPhase::Strike);
+const bool flip = (h->isRight && mirrorRight);
+const juce::Image* spr = flip
+    ? (isStrike ? &handStrikeRightImg : &handWindupRightImg)
+    : (isStrike ? &handStrikeImg : &handWindupImg);
+const float rawTipX = isStrike ? STRIKE_TIP_X : WINDUP_TIP_X;
+const float tipX = flip ? (1.0f - rawTipX) : rawTipX;
+const float tipY = isStrike ? STRIKE_TIP_Y : WINDUP_TIP_Y;
 
-            if (spr->isValid())
-            {
-                juce::AffineTransform xform = juce::AffineTransform::scale (drawSz / (float) spr->getWidth(), drawSz / (float) spr->getHeight())
-                    .translated (-tipX * drawSz, -tipY * drawSz);
-                if (h->isRight && mirrorRight)
-                    xform = xform.scaled (-1.0f, 1.0f);
-                xform = xform.translated (h->curX, h->curY);
-                og.drawImageTransformed (*spr, xform);
+if (spr->isValid())
+{
+    const float dx = h->curX - tipX * drawSz;
+    const float dy = h->curY - tipY * drawSz;
+    og.drawImage (*spr, dx, dy, drawSz, drawSz,
+                  0, 0, spr->getWidth(), spr->getHeight());
+}
             }
         }
     }
