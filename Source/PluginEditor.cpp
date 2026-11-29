@@ -57,8 +57,21 @@ SP404DanceAudioProcessorEditor::SP404DanceAudioProcessorEditor (SP404DanceAudioP
         return dst;
     };
 
+    auto makeFlipped = [] (const juce::Image& src)
+    {
+        juce::Image flipped (juce::Image::ARGB, src.getWidth(), src.getHeight(), true);
+        const int w = src.getWidth();
+        const int h = src.getHeight();
+        for (int y = 0; y < h; ++y)
+            for (int x = 0; x < w; ++x)
+                flipped.setPixelAt (w - 1 - x, y, src.getPixelAt (x, y));
+        return flipped;
+    };
+
     handWindupImg = makeScaledHand (BinaryData::hand_left_1_png, BinaryData::hand_left_1_pngSize);
     handStrikeImg = makeScaledHand (BinaryData::hand_left_2_png, BinaryData::hand_left_2_pngSize);
+    handWindupRightImg = makeFlipped (handWindupImg);
+    handStrikeRightImg = makeFlipped (handStrikeImg);
 
     const auto leftRest = getRestPos (1, false);
     leftHand.padId = 1;
@@ -458,22 +471,21 @@ void SP404DanceAudioProcessorEditor::paint (juce::Graphics& g)
         {
             if (h->phase == HandPhase::Idle) continue;
 
-          const bool isStrike = (h->phase == HandPhase::Strike);
-const bool flip = (h->isRight && mirrorRight);
-const juce::Image* spr = flip
-    ? (isStrike ? &handStrikeRightImg : &handWindupRightImg)
-    : (isStrike ? &handStrikeImg : &handWindupImg);
-const float rawTipX = isStrike ? STRIKE_TIP_X : WINDUP_TIP_X;
-const float tipX = flip ? (1.0f - rawTipX) : rawTipX;
-const float tipY = isStrike ? STRIKE_TIP_Y : WINDUP_TIP_Y;
+            const bool isStrike = (h->phase == HandPhase::Strike);
+            const bool flip = (h->isRight && mirrorRight);
+            const juce::Image* spr = flip
+                ? (isStrike ? &handStrikeRightImg : &handWindupRightImg)
+                : (isStrike ? &handStrikeImg : &handWindupImg);
+            const float rawTipX = isStrike ? STRIKE_TIP_X : WINDUP_TIP_X;
+            const float tipX = flip ? (1.0f - rawTipX) : rawTipX;
+            const float tipY = isStrike ? STRIKE_TIP_Y : WINDUP_TIP_Y;
 
-if (spr->isValid())
-{
-    const float dx = h->curX - tipX * drawSz;
-    const float dy = h->curY - tipY * drawSz;
-    og.drawImage (*spr, dx, dy, drawSz, drawSz,
-                  0, 0, spr->getWidth(), spr->getHeight());
-}
+            if (spr->isValid())
+            {
+                const float dx = h->curX - tipX * drawSz;
+                const float dy = h->curY - tipY * drawSz;
+                og.drawImage (*spr, dx, dy, drawSz, drawSz,
+                              0, 0, spr->getWidth(), spr->getHeight());
             }
         }
     }
